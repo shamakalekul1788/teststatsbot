@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Number App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      padding: 20px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+    }
+    .box {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📱 Получение номера</h2>
+
+<div class="box" id="status">Ожидание...</div>
+
+<button onclick="getNumber()">📞 Получить номер</button>
+<button onclick="cancel()">❌ Отменить</button>
+<button onclick="done()">✔ Готово</button>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  const USER_ID = tg.initDataUnsafe.user.id;
+  const API = "http://127.0.0.1:8000"; // <-- если сервер на VPS, поменяешь IP
+
+  async function getNumber() {
+    const r = await fetch(API + "/get-number", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: USER_ID })
+    });
+    const data = await r.json();
+    document.getElementById("status").innerText =
+      data.ok ? "📱 Ваш номер: " + data.number : "❌ Пул пуст";
+  }
+
+  async function cancel() {
+    await fetch(API + "/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: USER_ID })
+    });
+    document.getElementById("status").innerText = "❌ Отменено";
+  }
+
+  async function done() {
+    await fetch(API + "/done", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: USER_ID })
+    });
+    document.getElementById("status").innerText = "✔ Завершено";
+  }
+</script>
+
+</body>
+</html>
